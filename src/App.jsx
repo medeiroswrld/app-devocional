@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { useEffect } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { devotionalDays } from './data/devotionalDays';
+import { LanguageProvider } from './context/LanguageContext';
 
 // Components
 import Layout from './components/Layout';
@@ -27,6 +28,7 @@ function App() {
   }, []);
 
   return (
+    <LanguageProvider>
     <Router>
       <Routes>
         <Route 
@@ -46,6 +48,7 @@ function App() {
         </Route>
       </Routes>
     </Router>
+    </LanguageProvider>
   );
 }
 

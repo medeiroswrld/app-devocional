@@ -1,21 +1,27 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { devotionalDays } from '../data/devotionalDays';
+import { devotionalDaysEs } from '../data/devotionalDays_es';
 import { ChevronLeft, CheckCircle2, Circle, Edit3 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+
+const esMap = Object.fromEntries(devotionalDaysEs.map(d => [d.day, d]));
 
 export default function DevotionalDetail() {
   const { day } = useParams();
   const navigate = useNavigate();
   const [completedDays, setCompletedDays] = useLocalStorage('app_completed_days', []);
-  
+  const { t, lang } = useLanguage();
+
   const dayNum = parseInt(day, 10);
-  const devotional = devotionalDays.find(d => d.day === dayNum);
+  const devotionalPt = devotionalDays.find(d => d.day === dayNum);
+  const devotional = (lang === 'es' && esMap[dayNum]) ? esMap[dayNum] : devotionalPt;
 
   if (!devotional) {
     return (
       <div className="container" style={{ textAlign: 'center', paddingTop: '4rem' }}>
-        <h2>Devocional não encontrado.</h2>
-        <Link to="/devocional" className="btn btn-primary mt-4">Voltar</Link>
+        <h2>{t('devotionalDetail.notFound')}</h2>
+        <Link to="/devocional" className="btn btn-primary mt-4">{t('devotionalDetail.goBack')}</Link>
       </div>
     );
   }
@@ -30,29 +36,28 @@ export default function DevotionalDetail() {
     }
   };
 
-  // Split reflection into paragraphs
   const paragraphs = devotional.reflection.split('\n\n');
 
   return (
     <div className="container" style={{ paddingBottom: '4rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem' }}>
         <button onClick={() => navigate('/devocional')} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748B' }}>
-          <ChevronLeft size={24} /> Voltar
+          <ChevronLeft size={24} /> {t('devotionalDetail.back')}
         </button>
       </div>
 
       <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <span style={{ 
-          display: 'inline-block', 
-          backgroundColor: 'rgba(201, 164, 76, 0.15)', 
+        <span style={{
+          display: 'inline-block',
+          backgroundColor: 'rgba(201, 164, 76, 0.15)',
           color: 'var(--accent-gold)',
-          padding: '0.25rem 1rem', 
+          padding: '0.25rem 1rem',
           borderRadius: '99px',
           fontSize: '0.85rem',
           fontWeight: 600,
           marginBottom: '1rem'
         }}>
-          Dia {devotional.day}
+          {t('devotionalDetail.day')} {devotional.day}
         </span>
         <h1 style={{ fontSize: '1.75rem', color: 'var(--primary-blue)', marginBottom: '1.5rem' }}>
           {devotional.title}
@@ -71,7 +76,7 @@ export default function DevotionalDetail() {
       </div>
 
       <h3 className="mb-4" style={{ color: 'var(--primary-blue)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <HeartIcon /> Oração do Dia
+        <HeartIcon /> {t('devotionalDetail.prayerOfDay')}
       </h3>
       <div className="card" style={{ backgroundColor: '#f0f7ff', border: 'none', marginBottom: '2rem' }}>
         <p style={{ fontStyle: 'italic', color: '#1e40af', margin: 0 }}>
@@ -81,32 +86,32 @@ export default function DevotionalDetail() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '3rem' }}>
         <div className="card" style={{ borderLeft: '4px solid var(--accent-gold)', marginBottom: 0 }}>
-          <h4 className="text-sm font-bold text-gold mb-2">Desafio Prático</h4>
+          <h4 className="text-sm font-bold text-gold mb-2">{t('devotionalDetail.practicalChallenge')}</h4>
           <p className="text-sm" style={{ margin: 0 }}>{devotional.challenge}</p>
         </div>
-        
+
         <div className="card" style={{ borderLeft: '4px solid var(--primary-blue)', marginBottom: 0 }}>
-          <h4 className="text-sm font-bold text-blue mb-2">Para Refletir</h4>
+          <h4 className="text-sm font-bold text-blue mb-2">{t('devotionalDetail.toReflect')}</h4>
           <p className="text-sm mb-4">{devotional.question}</p>
           <Link to="/diario" className="btn btn-outline" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem', width: '100%' }}>
-            <Edit3 size={16} /> Responder no Diário
+            <Edit3 size={16} /> {t('devotionalDetail.answerInJournal')}
           </Link>
         </div>
       </div>
 
-      <button 
+      <button
         onClick={toggleComplete}
         className={`btn w-full ${isCompleted ? 'btn-outline' : 'btn-primary'}`}
-        style={{ 
-          padding: '1rem', 
+        style={{
+          padding: '1rem',
           borderColor: isCompleted ? 'var(--success-green)' : '',
           color: isCompleted ? 'var(--success-green)' : ''
         }}
       >
         {isCompleted ? (
-          <><CheckCircle2 size={20} /> Devocional Concluído</>
+          <><CheckCircle2 size={20} /> {t('devotionalDetail.completed')}</>
         ) : (
-          <><Circle size={20} /> Marcar como concluído</>
+          <><Circle size={20} /> {t('devotionalDetail.markCompleted')}</>
         )}
       </button>
     </div>
